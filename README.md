@@ -1,4 +1,5 @@
 # SpendTrack
+<<<<<<< HEAD
 
 **Personal Finance & Expense Analytics Platform**
 
@@ -151,3 +152,6 @@ Runs at: **http://localhost:5000**
 - MySQL database setup is planned for **Phase 1.2** and has not been configured yet.
 - Frontend and backend are independent applications — run them in separate terminals.
 
+=======
+A full-stack personal finance app for tracking income, expenses, and budgets, featuring SQL-powered financial analytics and an interactive dashboard. Built with React, Node.js, Express, and MySQL. (Ongoing)
+>>>>>>> d97b7fee0a5f6b2110d2608575844e7787903802
