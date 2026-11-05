@@ -5,6 +5,6 @@ const PORT = process.env.PORT || 5000
 app.listen(PORT, () => {
   console.log(`\n  🚀 SpendTrack backend is running`)
   console.log(`     ➜  http://localhost:${PORT}`)
-  console.log(`     ➜  Health: http://localhost:${PORT}/api/health\n`)
+  console.log(`     ➜  Health:    http://localhost:${PORT}/api/health`)
+  console.log(`     ➜  DB Health: http://localhost:${PORT}/api/health/db\n`)
 })
-
