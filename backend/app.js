@@ -2,11 +2,18 @@ import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 
+import sessionMiddleware from './config/session.js'
 import healthRouter from './routes/health.js'
+import authRouter from './routes/authRoutes.js'
 
 dotenv.config()
 
 const app = express()
+
+// Trust reverse proxy in production so secure cookies work behind HTTPS proxies
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1)
+}
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 
@@ -19,9 +26,12 @@ app.use(cors({
   credentials: true,
 }))
 
+app.use(sessionMiddleware)
+
 // ── Routes ────────────────────────────────────────────────────────────────────
 
 app.use('/api/health', healthRouter)
+app.use('/api/auth', authRouter)
 
 // ── 404 Handler ──────────────────────────────────────────────────────────────
 
@@ -46,4 +56,3 @@ app.use((err, req, res, next) => {
 })
 
 export default app
-

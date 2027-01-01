@@ -21,7 +21,10 @@ SpendTrack is a full-stack personal finance and expense analytics platform for t
 - **Phase 1.1** — Project Initialization ✅
 - **Phase 1.2** — MySQL Database Setup & Backend Connectivity ✅
 - **Phase 1.3** — Database Schema Design & Table Creation ✅
-- **Phase 1.4** — Database Integrity & Schema Audit *(in progress)*
+- **Phase 1.4** — Database Integrity & Schema Audit ✅
+- **Phase 1.5** — Seed Data ✅
+- **Phase 1.6** — SQL Validation & Documentation ✅
+- **Phase 2.1** — Backend Authentication Setup ✅
 
 ---
 
@@ -164,3 +167,32 @@ Runs at: **http://localhost:5000**
 |--------|-----------------|---------------------------|
 | GET    | /api/health     | Server health check       |
 | GET    | /api/health/db  | MySQL database health check |
+| POST   | /api/auth/register | Register new user *(Phase 2.2)* |
+| POST   | /api/auth/login    | Authenticate user *(Phase 2.3)* |
+| POST   | /api/auth/logout   | Destroy session *(Phase 2.3)* |
+| GET    | /api/auth/me       | Get current authenticated user *(Phase 2.3)* |
+
+---
+
+## Authentication Architecture (Phase 2.1)
+
+- **Dependencies**:
+  - `bcryptjs` — Password hashing (to be used in registration/login).
+  - `express-session` — HTTP session middleware.
+  - `express-mysql-session` — Persistent MySQL-backed session store using the existing `mysql2/promise` pool (replaces in-memory `MemoryStore`).
+- **Folder Structure**:
+  - `backend/config/session.js` — Session middleware & MySQL session store configuration.
+  - `backend/middleware/authMiddleware.js` — `requireAuth` session guard.
+  - `backend/services/authService.js` — Authentication helpers (`sanitizeUser` strips `password_hash`).
+  - `backend/controllers/authController.js` — Authentication route handlers (scaffolded in Phase 2.1).
+  - `backend/routes/authRoutes.js` — `/api/auth/*` route definitions.
+- **Session Configuration**:
+  - Cookie name: `spendtrack.sid`
+  - `httpOnly: true`, `resave: false`, `saveUninitialized: false`
+  - `sameSite: 'lax'` (default for same-site/localhost; only switch to `'none'` with `secure: true` if deployed across separate origins)
+  - `secure: true` in production (`NODE_ENV=production`), `false` on local HTTP
+  - Default expiration: `24 hours` (`SESSION_MAX_AGE_MS=86400000`)
+- **Required Environment Variables** (`backend/.env`):
+  - `SESSION_SECRET` — Strong random secret (never hardcoded or committed)
+  - `NODE_ENV` — `development` or `production`
+  - `SESSION_MAX_AGE_MS` — Optional session lifetime in milliseconds
