@@ -1,25 +1,27 @@
 # SpendTrack
-<<<<<<< HEAD
 
 **Personal Finance & Expense Analytics Platform**
 
-SpendTrack is a personal finance and expense analytics platform that allows users to manage income, track expenses, categorize transactions, set monthly budgets and analyze their spending patterns.
+SpendTrack is a full-stack personal finance and expense analytics platform for tracking income, managing expenses, categorizing transactions, setting monthly budgets, and analyzing spending patterns.
 
 ---
 
 ## Technology Stack
 
-| Layer    | Technology                        |
-|----------|-----------------------------------|
-| Frontend | React.js, Vite, JavaScript, Tailwind CSS |
+| Layer    | Technology                                |
+|----------|-------------------------------------------|
+| Frontend | React.js, Vite, JavaScript, Tailwind CSS  |
 | Backend  | Node.js, Express.js, JavaScript ES Modules |
-| Database | MySQL 8.0+ *(Phase 1.2 — not yet configured)* |
+| Database | MySQL 8.0 (`mysql2`)                      |
 
 ---
 
 ## Project Status
 
-**Module 1 — Project Initialization** ✅
+- **Phase 1.1** — Project Initialization ✅
+- **Phase 1.2** — MySQL Database Setup & Backend Connectivity ✅
+- **Phase 1.3** — Database Schema Design & Table Creation ✅
+- **Phase 1.4** — Database Integrity & Schema Audit *(in progress)*
 
 ---
 
@@ -52,11 +54,16 @@ SpendTrack/
 │   ├── middleware/
 │   ├── models/
 │   ├── services/
+│   ├── scripts/
 │   ├── app.js
 │   ├── server.js
 │   └── package.json
 │
-├── database/               # SQL scripts (Phase 1.2+)
+├── database/               # SQL schema, integrity rules & docs
+│   ├── init.sql
+│   ├── schema.sql
+│   ├── integrity.sql
+│   └── README.md
 │
 ├── .gitignore
 └── README.md
@@ -68,6 +75,7 @@ SpendTrack/
 
 - [Node.js](https://nodejs.org/) v18 or higher
 - npm v9 or higher
+- MySQL 8.0+
 - Git
 
 ---
@@ -109,8 +117,18 @@ npm install
 ### Configure environment
 
 ```bash
-# Copy the example file and edit if needed
 cp .env.example .env
+# Edit backend/.env with your local MySQL credentials
+```
+
+### Database setup & verification
+
+```bash
+npm run db:setup      # Create spendtrack_db
+npm run db:schema     # Create tables
+npm run db:integrity  # Apply CHECK constraints and triggers
+npm run db:audit      # Inspect live database state
+npm run db:test       # Run database constraint & integrity tests
 ```
 
 ### Start development server (with hot reload)
@@ -131,27 +149,18 @@ Runs at: **http://localhost:5000**
 
 ## Local Development URLs
 
-| Service        | URL                             |
-|----------------|---------------------------------|
-| Frontend       | http://localhost:5173           |
-| Backend API    | http://localhost:5000           |
+| Service        | URL                              |
+|----------------|----------------------------------|
+| Frontend       | http://localhost:5173            |
+| Backend API    | http://localhost:5000            |
 | Health Check   | http://localhost:5000/api/health |
+| DB Health      | http://localhost:5000/api/health/db |
 
 ---
 
 ## API Endpoints
 
-| Method | Endpoint      | Description          |
-|--------|---------------|----------------------|
-| GET    | /api/health   | Server health check  |
-
----
-
-## Notes
-
-- MySQL database setup is planned for **Phase 1.2** and has not been configured yet.
-- Frontend and backend are independent applications — run them in separate terminals.
-
-=======
-A full-stack personal finance app for tracking income, expenses, and budgets, featuring SQL-powered financial analytics and an interactive dashboard. Built with React, Node.js, Express, and MySQL. (Ongoing)
->>>>>>> d97b7fee0a5f6b2110d2608575844e7787903802
+| Method | Endpoint        | Description               |
+|--------|-----------------|---------------------------|
+| GET    | /api/health     | Server health check       |
+| GET    | /api/health/db  | MySQL database health check |

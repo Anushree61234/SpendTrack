@@ -8,6 +8,7 @@
     "db:setup": "node scripts/setupDb.js",
     "db:schema": "node scripts/runSchema.js",
     "db:integrity": "node scripts/runIntegrity.js",
+    "db:seed": "node scripts/seedCategories.js",
     "db:audit": "node scripts/auditDb.js",
     "db:test": "node scripts/testSchema.js"
   },
