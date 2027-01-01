@@ -183,8 +183,9 @@ npm run db:setup      # Create spendtrack_db (once)
 npm run db:schema     # Create tables (database/schema.sql)
 npm run db:integrity  # Apply CHECK constraints & triggers (idempotent)
 npm run db:seed       # Seed 18 predefined global categories (idempotent)
-npm run db:audit      # Inspect live tables, row counts, triggers, CHECKs, FKs
-npm run db:test       # Run all 38 database constraint & integrity tests
+npm run db:audit          # Inspect live tables, row counts, triggers, CHECKs, FKs
+npm run db:test           # Run all 38 database constraint & integrity tests
+npm run db:test:analytics # Run analytics SQL validation tests (Phase 1.6)
 ```
 
 ---
@@ -227,3 +228,36 @@ Running `npm run db:seed` (`backend/scripts/seedCategories.js`) checks whether e
    so orphaned categories (`is_default = FALSE AND user_id IS NULL`) are never shown in dropdowns.
 2. **Friendly error mapping:** Catch MySQL `SQLSTATE '45000'` (`errno 1644`) and `ER_CHECK_CONSTRAINT_VIOLATED` (`errno 3819`) in the API layer and return clean `400 Bad Request` responses.
 3. **Soft deletion (optional future enhancement):** If user accounts are archived rather than hard-deleted in the application layer, `deleted_at` columns can be added later without breaking existing constraints.
+
+---
+
+## Analytics SQL Queries & Validation (Phase 1.6)
+
+All analytics queries are stored in `database/analytics.sql` and use parameterized placeholders (`?`) with explicit `user_id` filtering to guarantee user data isolation.
+
+### Queries Implemented
+
+| Query | Purpose | Parameters |
+|-------|---------|------------|
+| **A. Monthly Income & Expense Summary** | Total income, total expenses, and net savings for a selected month | `(user_id, month_start, month_start)` |
+| **B. Monthly Income vs Expense History** | Chronological 12-month income and expense totals for a selected year (includes empty months via `WITH RECURSIVE`) | `(user_id, year)` |
+| **C. Category-Wise Expense Breakdown** | Expense total and percentage of total expenses per category for a selected month | `(user_id, month_start, month_start)` |
+| **D. Category-Wise Income Breakdown** | Total income per category for a selected month | `(user_id, month_start, month_start)` |
+| **E. All-Time Financial Summary** | Cumulative income, expenses, and net savings across all user transactions | `(user_id)` |
+| **F. Budget vs Actual Spending** | Budgeted amount, actual spent, remaining budget, and `% used` per budgeted expense category for a selected month | `(user_id, month_start, month_start, user_id, month_start)` |
+| **G. Date-Range Transaction Summary** | Total income, expenses, and net savings between inclusive start and end dates | `(user_id, start_date, end_date)` |
+
+### How Calculations Work
+
+- **Monthly vs All-Time Summaries**: Both use conditional `SUM(CASE WHEN transaction_type = ...)` with `COALESCE(..., 0.00)` so empty results return `0.00` instead of `NULL`. Monthly queries filter `transaction_date >= ? AND transaction_date < DATE_ADD(?, INTERVAL 1 MONTH)` (where `?` is `'YYYY-MM-01'`), allowing MySQL to use `idx_txn_user_date`; all-time queries omit the date filter.
+- **Category-Wise Breakdowns**: Join `transactions` to `categories` on `category_id` and group by `(c.category_id, c.category_name)`. Expense percentages use `SUM(SUM(t.amount)) OVER ()` with `NULLIF(..., 0)` to prevent division by zero.
+- **Budget vs Actual Spending**: Pre-aggregates `transactions` by `category_id` for the target user and month in a derived table before `LEFT JOIN`ing to `budgets` (`b.budget_month = ?`, always `'YYYY-MM-01'`). This prevents `b.amount` from being multiplied when multiple transactions exist in the same category, includes budgeted categories with `0.00` spending, and guards against divide-by-zero with `NULLIF(b.amount, 0)`.
+
+### Running Analytics Validation
+
+```bash
+cd backend
+npm run db:test:analytics
+```
+
+The validation script (`backend/scripts/testAnalytics.js`) wraps temporary users, transactions, and budgets in `START TRANSACTION` / `ROLLBACK` so no test records persist in `spendtrack_db`.

@@ -10,7 +10,8 @@
     "db:integrity": "node scripts/runIntegrity.js",
     "db:seed": "node scripts/seedCategories.js",
     "db:audit": "node scripts/auditDb.js",
-    "db:test": "node scripts/testSchema.js"
+    "db:test": "node scripts/testSchema.js",
+    "db:test:analytics": "node scripts/testAnalytics.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
